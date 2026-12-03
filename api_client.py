@@ -1,23 +1,23 @@
 import requests
 
-BASE_URL = "https://stellarburgers.education-services.ru/api"
+import urls
 
 
 def register_user(email, password, name):
-    return requests.post(f"{BASE_URL}/auth/register",
+    return requests.post(urls.API_REGISTER,
                          json={"email": email, "password": password, "name": name})
 
 
 def login_user(email, password):
-    return requests.post(f"{BASE_URL}/auth/login",
+    return requests.post(urls.API_LOGIN,
                          json={"email": email, "password": password})
 
 
 def get_ingredients():
-    return requests.get(f"{BASE_URL}/ingredients")
+    return requests.get(urls.API_INGREDIENTS)
 
 
 def create_order(ingredients, token):
-    return requests.post(f"{BASE_URL}/orders",
+    return requests.post(urls.API_ORDERS,
                          json={"ingredients": ingredients},
                          headers={"Authorization": token})

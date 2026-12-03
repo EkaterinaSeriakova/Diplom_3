@@ -4,6 +4,8 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
+from locators.base_page_locators import CONSTRUCTOR_TAB, ORDER_FEED_TAB
+
 
 # На сайте добавление ингредиента сделано через "родной" HTML5 drag&drop.
 # Обычный ActionChains.drag_and_drop в Selenium такие события не генерирует,
@@ -25,14 +27,17 @@ return simulateHTML5DragAndDrop(arguments[0], arguments[1]);
 
 
 class BasePage:
-    # Тексты из реальной разметки: «Лента Заказов» — с большой буквы,
-    # поэтому ищем по короткому фрагменту без учёта регистра хвоста
-    CONSTRUCTOR_TAB = (By.XPATH, '//p[contains(text(), "Конструктор")]')
-    ORDER_FEED_TAB = (By.XPATH, '//p[contains(text(), "Лента")]')
-
     def __init__(self, driver):
         self.driver = driver
         self.wait = WebDriverWait(driver, 10)
+
+    @allure.step("Открыть страницу по адресу")
+    def open_url(self, url):
+        self.driver.get(url)
+
+    @allure.step("Обновить страницу")
+    def refresh(self):
+        self.driver.refresh()
 
     @allure.step("Подождать видимость элемента")
     def wait_visible(self, locator):
@@ -41,6 +46,14 @@ class BasePage:
     @allure.step("Подождать наличие элемента в DOM")
     def wait_present(self, locator):
         return self.wait.until(EC.presence_of_element_located(locator))
+
+    @allure.step("Подождать, пока элемент исчезнет")
+    def wait_invisible(self, locator):
+        return self.wait.until(EC.invisibility_of_element_located(locator))
+
+    @allure.step("Подождать выполнения условия")
+    def wait_for_condition(self, condition):
+        return WebDriverWait(self.driver, 20).until(condition)
 
     @allure.step("Кликнуть по элементу")
     def click(self, locator):
@@ -61,11 +74,11 @@ class BasePage:
 
     @allure.step("Кликнуть по вкладке «Конструктор»")
     def click_constructor_tab(self):
-        self.click(self.CONSTRUCTOR_TAB)
+        self.click(CONSTRUCTOR_TAB)
 
     @allure.step("Кликнуть по вкладке «Лента заказов»")
     def click_order_feed_tab(self):
-        self.click(self.ORDER_FEED_TAB)
+        self.click(ORDER_FEED_TAB)
 
     @allure.step("Перетащить ингредиент в конструктор (HTML5 drag&drop через JS)")
     def html5_drag_and_drop(self, source_element, target_element):
